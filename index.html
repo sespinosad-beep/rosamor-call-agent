@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ROSAMOR CALL AGENT</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f2f4f7;
+      color: #202b38;
+    }
+
+    header {
+      background: #173b57;
+      color: white;
+      padding: 24px;
+    }
+
+    header h1 { margin: 0; font-size: 23px; }
+    header p { margin-bottom: 0; color: #d7e5ef; }
+
+    main {
+      max-width: 1050px;
+      margin: 25px auto;
+      padding: 0 18px;
+    }
+
+    .panel {
+      background: white;
+      padding: 22px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px #0000000b;
+    }
+
+    h2 { margin-top: 0; font-size: 19px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    label { display: block; font-size: 14px; margin-bottom: 6px; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px;
+      border: 1px solid #ccd3db;
+      border-radius: 7px;
+      font-size: 15px;
+    }
+
+    textarea { min-height: 75px; resize: vertical; }
+
+    button {
+      background: #176b9b;
+      color: white;
+      border: 0;
+      border-radius: 7px;
+      padding: 12px 18px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    button:hover { background: #105579; }
+
+    .primary { margin-top: 16px; }
+    .secondary { background: #64748b; }
+    .success { background: #27834b; }
+    .danger { background: #b83c3c; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .stat {
+      background: #edf4f8;
+      padding: 16px;
+      border-radius: 9px;
+    }
+
+    .stat strong { display: block; font-size: 27px; }
+
+    .task {
+      border: 1px solid #e0e5ea;
+      border-left: 5px solid #176b9b;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 12px;
+    }
+
+    .task.late { border-left-color: #c33b3b; background: #fff7f7; }
+    .task h3 { margin: 0 0 8px; font-size: 16px; }
+    .task p { margin: 5px 0; font-size: 14px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+    .empty { color: #718096; font-size: 14px; }
+    .notice { color: #9b3434; font-weight: bold; font-size: 13px; }
+
+    @media (max-width: 600px) {
+      header { padding: 18px; }
+      main { margin-top: 15px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>ROSAMOR CALL AGENT</h1>
+  <p>Control de llamadas y consultas pendientes</p>
+</header>
+
+<main>
+  <section class="panel">
+    <h2>Resumen de trabajo</h2>
+    <div class="stats">
+      <div class="stat"><strong id="callsCount">0</strong>Llamadas pendientes</div>
+      <div class="stat"><strong id="queriesCount">0</strong>Consultas pendientes</div>
+      <div class="stat"><strong id="lateCount">0</strong>Con más de 10 minutos</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Registrar llamada</h2>
+    <div class="form-grid">
+      <div>
+        <label for="client">Cliente o referencia</label>
+        <input id="client" placeholder="Ej. Cliente 125 / iniciales">
+      </div>
+      <div>
+        <label for="phone">Teléfono (opcional)</label>
+        <input id="phone" placeholder="Teléfono">
+      </div>
+      <div>
+        <label for="reason">Motivo</label>
+        <input id="reason" placeholder="¿Sobre qué llama?">
+      </div>
+      <div>
+        <label for="priority">Prioridad</label>
+        <select id="priority">
+          <option>Normal</option>
+          <option>Urgente</option>
+        </select>
+      </div>
+    </div>
+    <button class="primary" onclick="addCall()">+ Registrar llamada</button>
+  </section>
+
+  <section class="panel">
+    <h2>Registrar consulta a un compañero</h2>
+    <div class="form-grid">
+      <div>
+        <label for="question">¿Qué necesitas consultar?</label>
+        <input id="question" placeholder="Describe brevemente la consulta">
+      </div>
+      <div>
+        <label for="colleague">Compañero</label>
+        <select id="colleague">
+          <option>Mari</option>
+          <option>Miguel</option>
+          <option>Aida</option>
+          <option>Isabel</option>
+          <option>Eduardo</option>
+          <option>Antonia</option>
+        </select>
+      </div>
+      <div>
+        <label for="relatedClient">Cliente o pedido relacionado</label>
+        <input id="relatedClient" placeholder="Referencia opcional">
+      </div>
+    </div>
+    <button class="primary" onclick="addQuery()">+ Registrar consulta</button>
+  </section>
+
+  <section class="panel">
+    <h2>Llamadas pendientes</h2>
+    <div id="callsList"><p class="empty">No hay llamadas pendientes.</p></div>
+  </section>
+
+  <section class="panel">
+    <h2>Consultas pendientes</h2>
+    <div id="queriesList"><p class="empty">No hay consultas pendientes.</p></div>
+  </section>
+
+  <section class="panel">
+    <h2>Historial</h2>
+    <div id="historyList"><p class="empty">Todavía no hay tareas finalizadas.</p></div>
+  </section>
+</main>
+
+<script>
+  const STORAGE_KEY = "rosamor-call-agent-v1";
+  let tasks = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    render();
+  }
+
+  function addCall() {
+    const client = document.getElementById("client").value.trim();
+    const reason = document.getElementById("reason").value.trim();
+
+    if (!client || !reason) {
+      alert("Indica el cliente o referencia y el motivo.");
+      return;
+    }
+
+    tasks.push({
+      id: Date.now(),
+      type: "call",
+      client,
+      phone: document.getElementById("phone").value.trim(),
+      reason,
+      priority: document.getElementById("priority").value,
+      created: Date.now(),
+      status: "pending"
+    });
+
+    document.getElementById("client").value = "";
+    document.getElementById("phone").value = "";
+    document.getElementById("reason").value = "";
+    save();
+  }
+
+  function addQuery() {
+    const question = document.getElementById("question").value.trim();
+
+    if (!question) {
+      alert("Escribe qué necesitas consultar.");
+      return;
+    }
+
+    tasks.push({
+      id: Date.now(),
+      type: "query",
+      question,
+      colleague: document.getElementById("colleague").value,
+      relatedClient: document.getElementById("relatedClient").value.trim(),
+      created: Date.now(),
+      status: "pending"
+    });
+
+    document.getElementById("question").value = "";
+    document.getElementById("relatedClient").value = "";
+    save();
+  }
+
+  function finishCall(id) {
+    const task = tasks.find(t => t.id === id);
+    if (!task) return;
+    task.status = "done";
+    task.finished = Date.now();
+    save();
+  }
+
+  function finishQuery(id) {
+    const task = tasks.find(t => t.id === id);
+    if (!task) return;
+    task.status = "done";
+    task.finished = Date.now();
+    save();
+  }
+
+  function formatDate(timestamp) {
+    return new Date(timestamp).toLocaleString("es-ES");
+  }
+
+  function render() {
+    const calls = tasks.filter(t => t.type === "call" && t.status === "pending");
+    const queries = tasks.filter(t => t.type === "query" && t.status === "pending");
+    const history = tasks.filter(t => t.status === "done");
+    const late = calls.filter(t => Date.now() - t.created >= 10 * 60 * 1000);
+
+    document.getElementById("callsCount").textContent = calls.length;
+    document.getElementById("queriesCount").textContent = queries.length;
+    document.getElementById("lateCount").textContent = late.length;
+
+    document.getElementById("callsList").innerHTML = calls.length
+      ? calls.map(t => `
+        <div class="task ${Date.now() - t.created >= 600000 ? "late" : ""}">
+          <h3>${escapeHTML(t.client)} · ${escapeHTML(t.priority)}</h3>
+          <p>${escapeHTML(t.reason)}</p>
+          <p>Teléfono: ${escapeHTML(t.phone || "No indicado")}</p>
+          <p>Registrada: ${formatDate(t.created)}</p>
+          ${Date.now() - t.created >= 600000 ? '<p class="notice">⚠ Han pasado más de 10 minutos</p>' : ""}
+          <div class="actions">
+            <button class="success" onclick="finishCall(${t.id})">Llamada devuelta</button>
+          </div>
+        </div>`).join("")
+      : '<p class="empty">No hay llamadas pendientes.</p>';
+
+    document.getElementById("queriesList").innerHTML = queries.length
+      ? queries.map(t => `
+        <div class="task">
+          <h3>Consulta para ${escapeHTML(t.colleague)}</h3>
+          <p>${escapeHTML(t.question)}</p>
+          <p>Cliente/pedido: ${escapeHTML(t.relatedClient || "No indicado")}</p>
+          <p>Registrada: ${formatDate(t.created)}</p>
+          <div class="actions">
+            <button class="success" onclick="finishQuery(${t.id})">Consulta resuelta</button>
+          </div>
+        </div>`).join("")
+      : '<p class="empty">No hay consultas pendientes.</p>';
+
+    document.getElementById("historyList").innerHTML = history.length
+      ? history.map(t => `
+        <div class="task">
+          <h3>${t.type === "call" ? "Llamada" : "Consulta"} · ${escapeHTML(t.client || t.colleague)}</h3>
+          <p>${escapeHTML(t.reason || t.question)}</p>
+          <p>Finalizada: ${formatDate(t.finished)}</p>
+        </div>`).join("")
+      : '<p class="empty">Todavía no hay tareas finalizadas.</p>';
+  }
+
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;",
+      '"': "&quot;", "'": "&#39;"
+    })[char]);
+  }
+
+  render();
+  setInterval(render, 15000);
+</script>
+
+</body>
+</html>
